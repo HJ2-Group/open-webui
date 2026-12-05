@@ -42,6 +42,7 @@ from starsessions import (
 from starsessions.stores.redis import RedisStore
 
 from open_webui.utils.machines import machine_id_of, normalize_machine_id
+from open_webui.utils.chat_input import apply_model_background_task_policy, normalize_chat_messages
 from open_webui.config import (
     BYPASS_ADMIN_ACCESS_CONTROL,
     CACHE_DIR,
@@ -1114,6 +1115,12 @@ async def chat_completion(
     if not request.app.state.MODELS:
         await get_all_models(request, user=user)
 
+    # The browser submits the first turn separately as ``user_message`` and
+    # can send ``messages`` as null or omit it. Normalize this once at the API
+    # boundary. The saved user turn is reloaded by process_chat_payload; do not
+    # append it here or it will be sent twice.
+    form_data['messages'] = normalize_chat_messages(form_data)
+
     model_id = form_data.get('model', None)
     set_audit_model(model_id)
     tasks = form_data.pop('background_tasks', None)
@@ -1224,6 +1231,7 @@ async def chat_completion(
             default_model_params,
             model_info.params.model_dump() if model_info and model_info.params else {},
         )
+        tasks = apply_model_background_task_policy(tasks, model_info_params)
         model_info_params.pop('model_controls', None)
         request_params = {key: value for key, value in (form_data.get('params') or {}).items() if value is not None}
         model_controls = request_params.pop('model_controls', {})
