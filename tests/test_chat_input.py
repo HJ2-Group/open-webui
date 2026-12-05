@@ -11,6 +11,7 @@ assert _SPEC and _SPEC.loader
 _SPEC.loader.exec_module(_MODULE)
 normalize_chat_messages = _MODULE.normalize_chat_messages
 apply_model_background_task_policy = _MODULE.apply_model_background_task_policy
+strip_internal_model_policy = _MODULE.strip_internal_model_policy
 
 
 def test_missing_history_normalizes_to_empty():
@@ -48,14 +49,38 @@ def test_separate_first_user_message_is_not_appended_to_history():
 
 def test_model_can_suppress_irrelevant_follow_up_generation_only():
     tasks = {'title_generation': True, 'follow_up_generation': True}
-    result = apply_model_background_task_policy(tasks, {'disable_follow_up_generation': True})
+    result, provider_params = apply_model_background_task_policy(tasks, {'disable_follow_up_generation': True, 'temperature': 0.3})
     assert result == {'title_generation': True}
+    assert provider_params == {'temperature': 0.3}
 
 
 def test_follow_up_generation_remains_enabled_for_other_models():
     tasks = {'follow_up_generation': True}
-    result = apply_model_background_task_policy(tasks, {})
+    result, provider_params = apply_model_background_task_policy(tasks, {})
     assert result == {'follow_up_generation': True}
+    assert provider_params == {}
+
+
+def test_internal_policy_is_removed_from_client_supplied_provider_params():
+    assert strip_internal_model_policy({'disable_follow_up_generation': True, 'temperature': 0.2}) == {'temperature': 0.2}
+    nested = {'custom_params': {'disable_follow_up_generation': True, 'temperature': 0.3}}
+    assert strip_internal_model_policy(nested) == {'custom_params': {'temperature': 0.3}}
+
+
+def test_provider_parameter_filter_removes_nested_openwebui_policy():
+    from_payload_helper = strip_internal_model_policy(
+        {'custom_params': {'disable_follow_up_generation': True, 'temperature': 0.1}}
+    )
+    assert from_payload_helper == {'custom_params': {'temperature': 0.1}}
+
+
+def test_nested_internal_policy_suppresses_follow_up_without_leaking_to_provider():
+    tasks, params = apply_model_background_task_policy(
+        {'title_generation': True, 'follow_up_generation': True},
+        {'custom_params': {'disable_follow_up_generation': True, 'temperature': 0.4}},
+    )
+    assert tasks == {'title_generation': True}
+    assert params == {'custom_params': {'temperature': 0.4}}
 
 
 @pytest.mark.parametrize('value', ['not-an-array', {}, 1, [None], ['bad-message']])

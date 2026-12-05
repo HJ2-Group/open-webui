@@ -4,3 +4,4 @@ FROM ghcr.io/open-webui/open-webui@sha256:e0dc5a8bf5c71cadf339d1e7b9408b357da75f
 
 COPY main.py /app/backend/open_webui/main.py
 COPY chat_input.py /app/backend/open_webui/utils/chat_input.py
+COPY payload.py /app/backend/open_webui/utils/payload.py
