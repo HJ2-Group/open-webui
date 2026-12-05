@@ -33,9 +33,7 @@ def test_existing_conversation_history_is_preserved_without_mutation():
         {'role': 'assistant', 'content': 'prior answer'},
     ]
     assert normalize_chat_messages({'messages': history}) is history
-    assert [message['content'] for message in history] == [
-        'use local-only model', 'prior question', 'prior answer'
-    ]
+    assert [message['content'] for message in history] == ['use local-only model', 'prior question', 'prior answer']
 
 
 def test_separate_first_user_message_is_not_appended_to_history():
@@ -49,7 +47,9 @@ def test_separate_first_user_message_is_not_appended_to_history():
 
 def test_model_can_suppress_irrelevant_follow_up_generation_only():
     tasks = {'title_generation': True, 'follow_up_generation': True}
-    result, provider_params = apply_model_background_task_policy(tasks, {'disable_follow_up_generation': True, 'temperature': 0.3})
+    result, provider_params = apply_model_background_task_policy(
+        tasks, {'disable_follow_up_generation': True, 'temperature': 0.3}
+    )
     assert result == {'title_generation': True}
     assert provider_params == {'temperature': 0.3}
 
@@ -62,7 +62,9 @@ def test_follow_up_generation_remains_enabled_for_other_models():
 
 
 def test_internal_policy_is_removed_from_client_supplied_provider_params():
-    assert strip_internal_model_policy({'disable_follow_up_generation': True, 'temperature': 0.2}) == {'temperature': 0.2}
+    assert strip_internal_model_policy({'disable_follow_up_generation': True, 'temperature': 0.2}) == {
+        'temperature': 0.2
+    }
     nested = {'custom_params': {'disable_follow_up_generation': True, 'temperature': 0.3}}
     assert strip_internal_model_policy(nested) == {'custom_params': {'temperature': 0.3}}
 

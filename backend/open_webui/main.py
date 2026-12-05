@@ -42,7 +42,11 @@ from starsessions import (
 from starsessions.stores.redis import RedisStore
 
 from open_webui.utils.machines import machine_id_of, normalize_machine_id
-from open_webui.utils.chat_input import apply_model_background_task_policy, normalize_chat_messages, strip_internal_model_policy
+from open_webui.utils.chat_input import (
+    apply_model_background_task_policy,
+    normalize_chat_messages,
+    strip_internal_model_policy,
+)
 from open_webui.config import (
     BYPASS_ADMIN_ACCESS_CONTROL,
     CACHE_DIR,

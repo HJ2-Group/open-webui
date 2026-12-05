@@ -19,9 +19,9 @@ def normalize_chat_messages(form_data: Mapping[str, Any]) -> list[dict[str, Any]
     if value is None:
         return []
     if not isinstance(value, list):
-        raise HTTPException(status_code=400, detail="messages must be an array or null")
+        raise HTTPException(status_code=400, detail='messages must be an array or null')
     if any(not isinstance(message, dict) for message in value):
-        raise HTTPException(status_code=400, detail="each messages entry must be an object")
+        raise HTTPException(status_code=400, detail='each messages entry must be an object')
     return value
 
 
@@ -39,12 +39,14 @@ def apply_model_background_task_policy(
 
 def strip_internal_model_policy(params: Mapping[str, Any] | None) -> dict[str, Any]:
     """Remove gateway-only Open WebUI controls before provider validation."""
+
     def clean(value):
         if isinstance(value, dict):
             return {k: clean(v) for k, v in value.items() if k != 'disable_follow_up_generation'}
         if isinstance(value, list):
             return [clean(v) for v in value]
         return value
+
     return clean(dict(params or {}))
 
 
