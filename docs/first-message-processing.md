@@ -39,6 +39,11 @@ An authenticated headless Firefox session used the normal browser interface.
 For General chat, the browser sent a first turn with no `messages` array and a
 separate `user_message`; the answer “The capital of Canada is Ottawa.” rendered,
 and SQLite showed exactly one matching user turn and one assistant response.
+The same authenticated browser then continued that saved conversation with a
+second turn asking which country had been mentioned. The local model answered
+“Canada”; SQLite contained exactly two user turns and two assistant turns for
+that conversation. This verifies first-turn creation, saved-history replay, and
+normal browser streaming delivery in the isolated path.
 For MDL Corporate Brain, the same first-turn shape rendered the answer and the
 per-model follow-up policy suppressed the separate follow-up panel. This also
 caught and fixed an integration defect: Open WebUI applies model parameters
